@@ -174,6 +174,9 @@ export type AbonatMailerLite = {
   abonatLa: string | null;
   /** Cum a intrat, după MailerLite: „api” (site-ul), „manual”, „import”, „form”… */
   sursa: string | null;
+  /** Câmpurile „company” și „phone” din MailerLite, dacă au fost completate la import. */
+  firma?: string | null;
+  telefon?: string | null;
 };
 
 /**
@@ -206,7 +209,7 @@ export async function abonatiiGrupului(
         status?: string;
         source?: string;
         subscribed_at?: string | null;
-        fields?: { name?: string | null; last_name?: string | null };
+        fields?: { name?: string | null; last_name?: string | null; company?: string | null; phone?: string | null };
       }>;
       meta?: { next_cursor?: string | null };
     };
@@ -218,6 +221,8 @@ export async function abonatiiGrupului(
         nume: nume || null,
         abonatLa: a.subscribed_at ?? null,
         sursa: a.source ?? null,
+        firma: a.fields?.company?.trim() || null,
+        telefon: a.fields?.phone?.trim() || null,
       });
     }
     cursor = corp.meta?.next_cursor ?? null;

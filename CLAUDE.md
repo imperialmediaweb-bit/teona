@@ -1624,6 +1624,21 @@ Cerut de asociație: „/admin/firme/mesaje e greu de folosit”. „Firme” ș
 - Orele din jurnal sunt la ora României (`timeZone`), ca la e-mailuri.
 - Probă: `scratchpad/mf/ux.mjs` (47), plus cele vechi, adaptate.
 
+### Firmele din lista MailerLite intră în CRM (3 decembrie 2026)
+
+Asociația a încărcat adresele firmelor în lista „firme” din MailerLite, iar în
+Firme / Sponsori nu apăreau. Butonul **„Adu firmele din MailerLite”** de pe
+`/admin/firme` (`/api/admin/firme/din-mailerlite`) citește grupul
+`MAILERLITE_GROUP_FIRME` și face câte o fișă „Nou” pentru fiecare adresă fără
+fișă (`adaugaLead`, după e-mail: apăsat de două ori nu dublează nimic; o
+adresă care a spus „nu” se naște oprită). Numele firmei vine din câmpul
+„company” din MailerLite, altfel din domeniu („office@jadent-studio.ro” →
+„Jadent Studio”; la Gmail/Yahoo din partea dinainte de @); persoana din
+„name”, telefonul din „phone”. Nu pleacă niciun e-mail. Cheia de probă n-o are.
+Tot atunci: încărcarea de abonați din panou se oprea la 60 de adrese (limita
+MailerLite de 120 de cereri pe minut, două pe adresă); `laMailerLite` din
+`lib/buletin.ts` așteaptă la 429 și reîncearcă.
+
 ## Spam și oferte: oprite înainte de panou
 
 Cerut pe 18 noiembrie 2026, după un „audit GEO la 19 € + TVA, valabil doar

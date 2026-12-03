@@ -18,6 +18,7 @@ import MesajFirma from "@/componente/admin/firme/MesajFirma";
 import PanouFirme, { type CardFirma } from "@/componente/admin/firme/PanouFirme";
 import { ButonPrincipal } from "@/componente/admin/ui";
 import { poarta } from "@/componente/admin/firme/Poarta";
+import SincronMailerLite from "@/componente/admin/firme/SincronMailerLite";
 
 /**
  * Firme / Sponsori: un panou pe coloane — De contactat, Așteaptă răspuns,
@@ -43,6 +44,10 @@ type Cautare = {
   stearsa?: string;
   arhivata?: string;
   deschis?: string;
+  sincron?: string;
+  noi?: string;
+  erau?: string;
+  ratateSincron?: string;
 };
 
 export default function PaginaFirme({ searchParams }: { searchParams: Promise<Cautare> }) {
@@ -152,12 +157,37 @@ async function Continut({ searchParams }: { searchParams: Promise<Cautare> }) {
       actiuni={
         <span className="flex flex-wrap items-center gap-2">
           <Descarca ce="firme" />
+          <SincronMailerLite />
           <ButonPrincipal href="/admin/firme/scrie" data-email-nou>
             E-mail nou
           </ButonPrincipal>
         </span>
       }
     >
+      {q.sincron === "gata" && (
+        <Anunt ton={Number(q.noi) > 0 ? "bun" : "neutru"}>
+          {Number(q.noi) > 0
+            ? `Am adus ${cate(Number(q.noi), "firmă nouă", "firme noi")} din lista de firme din MailerLite. Le găsești la „De contactat”.`
+            : "Nicio firmă nouă: toate firmele din lista MailerLite sunt deja aici."}
+          {Number(q.erau) > 0 && (
+            <span className="block font-normal">
+              {Number(q.erau) === 1
+                ? "1 adresă era deja în platformă și n-a fost dublată."
+                : `${cate(Number(q.erau), "adresă", "adrese")} erau deja în platformă și n-au fost dublate.`}
+            </span>
+          )}
+          {q.ratateSincron && (
+            <span className="block font-normal text-caramiziu-900">{Number(q.ratateSincron) === 1
+                ? "1 adresă n-a putut fi adăugată."
+                : `${cate(Number(q.ratateSincron), "adresă", "adrese")} n-au putut fi adăugate.`}{" "}
+              Apasă din nou butonul.</span>
+          )}
+        </Anunt>
+      )}
+      {q.sincron === "mut" && <Anunt ton="rau">MailerLite n-a răspuns acum. Încearcă din nou peste un minut.</Anunt>}
+      {q.sincron === "fara-lista" && (
+        <Anunt ton="rau">Lista de firme din MailerLite nu e legată de site (lipsește MAILERLITE_GROUP_FIRME în Railway).</Anunt>
+      )}
       {q.stearsa && <Anunt>Firma a fost ștearsă, cu discuția și atașamentele ei.</Anunt>}
       {q.arhivata && (
         <Anunt ton="neutru">
