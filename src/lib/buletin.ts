@@ -37,6 +37,26 @@ export function areBuletin(): boolean {
   return Boolean(process.env.MAILERLITE_API_KEY);
 }
 
+/**
+ * `fetch` spre MailerLite care așteaptă când API-ul spune „prea multe cereri”.
+ *
+ * MailerLite primește cel mult 120 de cereri pe minut. Încărcarea din panou
+ * face două pe adresă (starea, apoi abonarea), deci o listă de 150 se oprea
+ * la a 60-a, iar restul ieșea „n-a răspuns” — pe 3 decembrie 2026 asociația
+ * a lipit 150 de adrese și au intrat 60. La 429 se așteaptă cât spune
+ * antetul (implicit 20 de secunde) și se reîncearcă, de cel mult 5 ori.
+ */
+async function laMailerLite(adresa: string, optiuni: RequestInit): Promise<Response> {
+  for (let incercare = 0; ; incercare++) {
+    const r = await fetch(adresa, optiuni);
+    if (r.status !== 429 || incercare >= 5) return r;
+    const antet =
+      r.headers.get("x-ratelimit-retry-after") ?? r.headers.get("retry-after");
+    const secunde = Math.min(65, Math.max(1, Number(antet) || 20));
+    await new Promise((gata) => setTimeout(gata, secunde * 1000));
+  }
+}
+
 export async function laBuletin(
   email: string,
   /**
@@ -63,7 +83,7 @@ export async function laBuletin(
   const baza =
     process.env.MAILERLITE_API?.replace(/\/+$/, "") ??
     "https://connect.mailerlite.com/api";
-  const raspuns = await fetch(`${baza}/subscribers`, {
+  const raspuns = await laMailerLite(`${baza}/subscribers`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${cheie}`,
@@ -147,7 +167,7 @@ export async function stareaInMailerLite(email: string): Promise<string | null> 
   if (!cheie) return null;
   const baza =
     process.env.MAILERLITE_API?.replace(/\/+$/, "") ?? "https://connect.mailerlite.com/api";
-  const r = await fetch(`${baza}/subscribers/${encodeURIComponent(email)}`, {
+  const r = await laMailerLite(`${baza}/subscribers/${encodeURIComponent(email)}`, {
     headers: { Authorization: `Bearer ${cheie}`, Accept: "application/json" },
   });
   if (r.status === 404) return null;
