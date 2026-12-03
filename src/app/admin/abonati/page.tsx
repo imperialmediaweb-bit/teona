@@ -8,7 +8,7 @@ import {
 } from "@/lib/admin";
 import { areBazaDeDate } from "@/lib/baza";
 import { NUMELE_SURSEI, type SursaAbonare, abonati, areBuletin } from "@/lib/buletin";
-import { type AbonatMailerLite, abonatiiGrupului, grupuri } from "@/lib/email/mailerlite";
+import { type AbonatMailerLite, abonatiiGrupului, grupuri, totalInCont } from "@/lib/email/mailerlite";
 import Cadru from "@/componente/admin/Cadru";
 import { ButonPrincipal, CardCifra } from "@/componente/admin/ui";
 import { Building2, Mail, Users } from "lucide-react";
@@ -74,11 +74,12 @@ async function Continut({ searchParams }: { searchParams: Promise<Cautare> }) {
     );
   }
 
-  const [aiNostri, deLaMailerLite, mlPersoane, mlFirme] = await Promise.all([
+  const [aiNostri, deLaMailerLite, mlPersoane, mlFirme, inCont] = await Promise.all([
     abonati(5000),
     grupuri().catch(() => []),
     abonatiiGrupului(process.env.MAILERLITE_GROUP_ID ?? "").catch(() => null),
     abonatiiGrupului(process.env.MAILERLITE_GROUP_FIRME ?? "").catch(() => null),
+    totalInCont().catch(() => null),
   ]);
   /*
     Lista de jos: ce știe site-ul, plus cine e în MailerLite și site-ul nu
@@ -162,6 +163,34 @@ async function Continut({ searchParams }: { searchParams: Promise<Cautare> }) {
             ? "MailerLite n-a răspuns acum, sau grupurile din Railway (MAILERLITE_GROUP_ID, MAILERLITE_GROUP_FIRME) nu se potrivesc."
             : "MailerLite nu e legat (MAILERLITE_API_KEY)."}
       </p>
+
+      {/* Tot contul MailerLite: celelalte liste și cei fără listă nu primesc nimic din platformă. */}
+      {(inCont !== null || deLaMailerLite.length > 0) && (
+        <section className="mt-8">
+          <h2 className="font-titlu text-amplu font-extrabold text-cerneala">Tot contul MailerLite</h2>
+          {inCont !== null && (
+            <p className="mt-2 text-mic text-cerneala-moale">
+              Abonați activi în tot contul, în orice listă sau în niciuna: <strong className="text-cerneala">{nr(inCont)}</strong>.
+              {inCont > (inMailerLite.persoane ?? 0) + (inMailerLite.firme ?? 0) &&
+                ` Platforma trimite numai la listele „persoane” și „firme”. Cei din afara lor nu primesc nimic de aici: în MailerLite, la Subscribers, se bifează și se pun în listă (Actions → Add to group).`}
+            </p>
+          )}
+          {deLaMailerLite.length > 0 && (
+            <ul className="mt-3 grid gap-1 text-mic">
+              {deLaMailerLite.map((g) => (
+                <li key={g.id} className="flex justify-between gap-4 border-b border-hartie-umbra py-1.5">
+                  <span>
+                    {g.nume}
+                    {g.id === process.env.MAILERLITE_GROUP_ID && <span className="text-cerneala-slab"> · lista „persoane” a site-ului</span>}
+                    {g.id === process.env.MAILERLITE_GROUP_FIRME && <span className="text-cerneala-slab"> · lista „firme” a site-ului</span>}
+                  </span>
+                  <span className="font-semibold">{nr(g.activi)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       {/* De unde au venit: rânduri pe sursă, coloane pe listă. */}
       <section className="mt-8">

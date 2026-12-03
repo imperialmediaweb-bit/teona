@@ -168,6 +168,24 @@ export async function grupuri(): Promise<
     }));
 }
 
+/**
+ * Câți abonați activi are tot contul MailerLite, în orice listă sau în
+ * niciuna. Pe pagina Abonați stă lângă cifrele celor două liste ale
+ * site-ului: o diferență mare înseamnă adrese urcate direct în MailerLite
+ * fără listă, la care platforma nu trimite nimic (3 decembrie 2026: 850 în
+ * cont, 459 în liste). `null` dacă MailerLite n-a răspuns.
+ */
+export async function totalInCont(): Promise<number | null> {
+  const cheie = mediu("MAILERLITE_API_KEY");
+  if (!cheie) return null;
+  const r = await fetch(`${BAZA}/subscribers?limit=0&filter[status]=active`, {
+    headers: { Authorization: `Bearer ${cheie}`, Accept: "application/json" },
+  });
+  if (!r.ok) return null;
+  const corp = (await r.json().catch(() => ({}))) as { total?: number };
+  return typeof corp.total === "number" ? corp.total : null;
+}
+
 export type AbonatMailerLite = {
   email: string;
   nume: string | null;
