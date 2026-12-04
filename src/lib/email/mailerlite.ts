@@ -1,4 +1,4 @@
-import { construieste, textSimplu, type ContinutEmail } from "./sablon";
+import { construieste, type ContinutEmail } from "./sablon";
 import { mediu } from "@/lib/mediu";
 
 /**
@@ -76,7 +76,12 @@ export async function creeazaCiorna(date: {
           from_name: date.numeExpeditor.slice(0, 255),
           from: date.expeditor,
           content: date.html ?? construieste(date.continut),
-          plain_text: date.textSimplu ?? textSimplu(date.continut),
+          /*
+            Fără `plain_text`: din decembrie 2026 MailerLite refuză orice
+            campanie care îl are („The emails.0 field must be an array”),
+            iar asociația n-a putut trimite campania pentru firme pe
+            4 decembrie. Varianta text o face MailerLite singur din HTML.
+          */
         },
       ],
     }),
