@@ -4,7 +4,7 @@ import { email as emailValid } from "@/lib/api";
 import { arePermisiune } from "@/lib/admin";
 import { ASOCIATIA, EMAIL } from "@/date/asociatie";
 import { pozaPentruEmail } from "@/lib/cloudinary-listare";
-import { creeazaCiorna, pePeRomaneste, trimiteCampania } from "@/lib/email/mailerlite";
+import { creeazaCiorna, pePeRomaneste, programeazaCampania, trimiteCampania } from "@/lib/email/mailerlite";
 import { areEmail, trimiteEmail } from "@/lib/email/trimite";
 import {
   POZA_MAXIM,
@@ -363,10 +363,25 @@ export async function POST(cerere: Request) {
   }
 
   // O probă automată nu atinge MailerLite: de acolo pleacă la toată lista.
-  if ((fac === "ciorna" || fac === "trimite") && (await esteProba())) {
+  if ((fac === "ciorna" || fac === "trimite" || fac === "programeaza") && (await esteProba())) {
     return raspuns("Proba nu face ciorne și nu trimite în MailerLite.", 403);
   }
-  if (fac === "ciorna" || fac === "trimite") {
+  /*
+    Programarea: ziua și ora sunt ale României, cum le scrie omul. Se
+    verifică înainte de ciornă, ca o dată greșită să nu lase în MailerLite o
+    ciornă în plus.
+  */
+  const zi = String(formular.get("data") ?? "").trim();
+  const ora = String(formular.get("ora") ?? "").trim();
+  if (fac === "programeaza") {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(zi) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(ora))
+      return inapoi(cerere, { ratat: "fara-data", fel });
+    const acumRo = new Intl.DateTimeFormat("sv-SE", {
+      timeZone: "Europe/Bucharest", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
+    }).format(new Date(Date.now() + 10 * 60 * 1000)).replace(",", "");
+    if (`${zi} ${ora}` <= acumRo) return inapoi(cerere, { ratat: "data-trecuta", fel });
+  }
+  if (fac === "ciorna" || fac === "trimite" || fac === "programeaza") {
     const grupuri = formular
       .getAll("grup")
       .map((g) => String(g))
@@ -407,6 +422,13 @@ export async function POST(cerere: Request) {
     if (!grupuri.length) return inapoi(cerere, { ratat: "fara-lista", fel });
     if (formular.get("confirm") !== "da")
       return inapoi(cerere, { ratat: "neconfirmat", fel });
+
+    if (fac === "programeaza") {
+      const pus = await programeazaCampania(raspunsul.id, zi, ora);
+      return pus.ok
+        ? inapoi(cerere, { facut: "programata", cand: `${zi} ${ora}`, fel })
+        : inapoi(cerere, { ratat: "neplecata", mesaj: pePeRomaneste(pus.mesaj), fel });
+    }
 
     const plecat = await trimiteCampania(raspunsul.id);
     return plecat.ok

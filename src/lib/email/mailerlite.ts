@@ -166,6 +166,29 @@ export async function trimiteCampania(id: string): Promise<Raspuns> {
 }
 
 /**
+ * Programează o campanie deja creată pe o zi și o oră **ale României**.
+ *
+ * MailerLite primește ora împreună cu fusul ei (`timezone_id` 325 =
+ * Europe/Bucharest, din `/timezones`) și o ține minte în UTC: 09:00 la
+ * București, pe 7 decembrie 2026, apare la ei ca 07:00. Proba din 4
+ * decembrie 2026 a verificat exact asta pe contul asociației.
+ */
+export async function programeazaCampania(id: string, data: string, ora: string): Promise<Raspuns> {
+  const cheie = mediu("MAILERLITE_API_KEY");
+  if (!cheie) return { ok: false, mesaj: "Cheia MailerLite lipsește." };
+  const [hours, minutes] = ora.split(":");
+  const raspuns = await fetch(`${BAZA}/campaigns/${encodeURIComponent(id)}/schedule`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${cheie}`, "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ delivery: "scheduled", schedule: { date: data, hours, minutes, timezone_id: 325 } }),
+  });
+  if (raspuns.ok) return { ok: true, id };
+  const corp = (await raspuns.json().catch(() => ({}))) as { message?: string; errors?: Record<string, string[]> };
+  const prima = corp.errors ? Object.entries(corp.errors)[0] : undefined;
+  return { ok: false, mesaj: (prima ? `${prima[0]}: ${prima[1][0]}` : corp.message) ?? `MailerLite a răspuns ${raspuns.status}.` };
+}
+
+/**
  * Grupurile din cont, pentru lista de ales în panou, cu câți abonați activi
  * are fiecare — numărul pe care îl scrie confirmarea de trimitere.
  */
@@ -263,7 +286,7 @@ export async function campaniiTrimise(limita = 15): Promise<CampanieTrimisa[]> {
         id: String(c.id),
         nume: String(c.name ?? ""),
         subiect: email?.subject ? String(email.subject) : null,
-        stare: stare === "sent" ? "trimisă" : "se trimite",
+        stare: stare === "sent" ? "trimisă" : c.delivery_schedule === "scheduled" ? "programată" : "se trimite",
         liste,
         trimisaLa: (c.finished_at as string) || (c.scheduled_for as string) || (c.started_at as string) || null,
         primite: num(st.sent),

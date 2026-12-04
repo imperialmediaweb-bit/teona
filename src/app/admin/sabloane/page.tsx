@@ -51,6 +51,8 @@ const RATAT: Record<string, string> = {
   "fara-resend":
     "Lipsește RESEND_API_KEY din Railway, deci proba nu poate pleca. Descarcă HTML-ul și încarcă-l direct în MailerLite.",
   mailerlite: "MailerLite n-a primit campania. Nu a plecat nimic.",
+  "fara-data": "Pentru programare alege ziua și ora.",
+  "data-trecuta": "Ziua și ora alese au trecut deja (sau sunt în mai puțin de 10 minute). Alege una mai târzie.",
   neplecata:
     "Campania NU a plecat. Textul e salvat în MailerLite, ca ciornă (Campaigns → Drafts), deci nu trebuie scris din nou.",
   "fara-lista":
@@ -75,6 +77,7 @@ const FACUT: Record<string, string> = {
   proba: "Proba a plecat. Uită-te la ea în inbox, pe telefon și pe calculator.",
   ciorna:
     "Ciorna e în MailerLite. Deschide-o acolo, trimite-ți o probă de la ei și abia apoi apasă pe trimitere.",
+  programata: "Campania e programată.",
   trimisa:
     "Campania a plecat. O trimite MailerLite, de pe serverele lor; cine a deschis-o și cine a apăsat se vede acolo, la statistici.",
 };
@@ -88,6 +91,7 @@ export default function PaginaSabloane({
     ratat?: string;
     facut?: string;
     mesaj?: string;
+    cand?: string;
   }>;
 }) {
   return (
@@ -132,10 +136,11 @@ async function Continut({
     ratat?: string;
     facut?: string;
     mesaj?: string;
+    cand?: string;
   }>;
 }) {
   await connection();
-  const { gresit, fel, ratat, facut, mesaj } = await searchParams;
+  const { gresit, fel, ratat, facut, mesaj, cand } = await searchParams;
 
   if (!areParolaConfigurata()) {
     return (
@@ -194,6 +199,16 @@ async function Continut({
           className="mb-6 colt-mic-a bg-turcoaz-50 px-4 py-3 text-mic font-semibold text-turcoaz-900"
         >
           {FACUT[facut]}
+          {facut === "programata" && cand && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(cand) && (
+            <>
+              {" "}Pleacă pe{" "}
+              <strong>
+                {new Date(`${cand.slice(0, 10)}T12:00:00Z`).toLocaleDateString("ro-RO", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })}
+                , la {cand.slice(11)}
+              </strong>
+              , ora României. O poți anula din MailerLite, la Campaigns → Scheduled, până atunci.
+            </>
+          )}
         </p>
       )}
 
@@ -411,10 +426,10 @@ async function Continut({
                     value="da"
                     className="mt-0.5 size-4 shrink-0 accent-caramiziu-700"
                   />
-                  Mi-am trimis proba și am citit-o. Știu că mesajul pleacă acum
-                  la toți abonații listelor bifate și nu se mai poate opri.
+                  Mi-am trimis proba și am citit-o. Știu că mesajul pleacă (acum
+                  sau la ora programată) la toți abonații listelor bifate.
                 </label>
-                <div>
+                <div className="flex flex-wrap items-end gap-3">
                   <button
                     type="submit"
                     name="fac"
@@ -424,6 +439,25 @@ async function Continut({
                     className="rounded-full bg-caramiziu-700 px-5 py-2.5 font-titlu text-mic font-bold text-hartie transition-colors hover:bg-caramiziu-800 disabled:cursor-not-allowed disabled:bg-cerneala-slab"
                   >
                     Trimite campania acum
+                  </button>
+                  <span className="text-nota text-cerneala-slab">sau</span>
+                  <label className="grid gap-1 text-nota text-cerneala-moale">
+                    Ziua
+                    <input type="date" name="data" className="rounded-lg border border-hartie-umbra bg-hartie px-2 py-1.5 text-mic text-cerneala" />
+                  </label>
+                  <label className="grid gap-1 text-nota text-cerneala-moale">
+                    Ora (a României)
+                    <input type="time" name="ora" defaultValue="09:00" step={300} className="rounded-lg border border-hartie-umbra bg-hartie px-2 py-1.5 text-mic text-cerneala" />
+                  </label>
+                  <button
+                    type="submit"
+                    name="fac"
+                    value="programeaza"
+                    formTarget="_self"
+                    disabled={!areCampanii() || liste.length === 0}
+                    className="rounded-full border-2 border-caramiziu-700 px-5 py-2 font-titlu text-mic font-bold text-caramiziu-800 transition-colors hover:bg-caramiziu-50 disabled:cursor-not-allowed disabled:border-cerneala-slab disabled:text-cerneala-slab"
+                  >
+                    Programează
                   </button>
                 </div>
               </div>
@@ -451,7 +485,7 @@ function CampaniiTrimise({ lista }: { lista: CampanieTrimisa[] }) {
   const nr = (n: number) => n.toLocaleString("ro-RO");
   const pr = (r: number | null) => (r === null ? "—" : `${(r * 100).toLocaleString("ro-RO", { maximumFractionDigits: 1 })}%`);
   const zi = (d: string | null) =>
-    d ? new Date(d.replace(" ", "T")).toLocaleString("ro-RO", { timeZone: "Europe/Bucharest", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
+    d ? new Date(`${d.replace(" ", "T")}${/[zZ]|[+-]\d\d:?\d\d$/.test(d) ? "" : "Z"}`).toLocaleString("ro-RO", { timeZone: "Europe/Bucharest", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
   return (
     <section id="trimise" className="grid gap-3">
       <h2 className="font-titlu text-amplu font-extrabold text-cerneala">Campaniile trimise</h2>
