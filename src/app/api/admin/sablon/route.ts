@@ -4,7 +4,7 @@ import { email as emailValid } from "@/lib/api";
 import { arePermisiune } from "@/lib/admin";
 import { ASOCIATIA, EMAIL } from "@/date/asociatie";
 import { pozaPentruEmail } from "@/lib/cloudinary-listare";
-import { creeazaCiorna, trimiteCampania } from "@/lib/email/mailerlite";
+import { creeazaCiorna, pePeRomaneste, trimiteCampania } from "@/lib/email/mailerlite";
 import { areEmail, trimiteEmail } from "@/lib/email/trimite";
 import {
   POZA_MAXIM,
@@ -393,7 +393,7 @@ export async function POST(cerere: Request) {
     if (!raspunsul.ok)
       return inapoi(cerere, {
         ratat: "mailerlite",
-        mesaj: raspunsul.mesaj,
+        mesaj: pePeRomaneste(raspunsul.mesaj),
         fel,
       });
     if (fac === "ciorna") return inapoi(cerere, { facut: "ciorna", fel });
@@ -411,7 +411,12 @@ export async function POST(cerere: Request) {
     const plecat = await trimiteCampania(raspunsul.id);
     return plecat.ok
       ? inapoi(cerere, { facut: "trimisa", fel })
-      : inapoi(cerere, { ratat: "mailerlite", mesaj: plecat.mesaj, fel });
+      : inapoi(cerere, {
+          ratat: "neplecata",
+          // Ciorna s-a făcut: textul e salvat în MailerLite, la Campaigns → Drafts.
+          mesaj: pePeRomaneste(plecat.mesaj),
+          fel,
+        });
   }
 
   return nuTrece("Nu știu ce să fac.");

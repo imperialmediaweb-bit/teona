@@ -50,7 +50,9 @@ const RATAT: Record<string, string> = {
     "O adresă de e-mail pentru probă nu e scrisă corect. Pune cel mult zece, despărțite prin virgulă.",
   "fara-resend":
     "Lipsește RESEND_API_KEY din Railway, deci proba nu poate pleca. Descarcă HTML-ul și încarcă-l direct în MailerLite.",
-  mailerlite: "MailerLite n-a primit campania.",
+  mailerlite: "MailerLite n-a primit campania. Nu a plecat nimic.",
+  neplecata:
+    "Campania NU a plecat. Textul e salvat în MailerLite, ca ciornă (Campaigns → Drafts), deci nu trebuie scris din nou.",
   "fara-lista":
     "Alege cel puțin o listă din MailerLite, altfel campania n-are cui să plece.",
   neconfirmat: "Bifează confirmarea de sub buton. Fără ea nu pleacă nimic.",

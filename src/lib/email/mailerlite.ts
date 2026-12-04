@@ -39,6 +39,25 @@ export function areCampanii(): boolean {
 
 type Raspuns = { ok: true; id: string } | { ok: false; mesaj: string };
 
+/**
+ * Mesajele MailerLite, în engleză și cu numele câmpurilor, traduse în ce are
+ * omul de făcut. Pe 4 decembrie 2026 fundraiserul a primit în panou
+ * „emails.0.from: Sender email must be authenticated…” și n-a avut de unde
+ * ști că problema era domeniul neautentificat, nu ce scrisese ea.
+ */
+export function pePeRomaneste(mesaj: string): string {
+  const m = mesaj.toLowerCase();
+  if (m.includes("authenticated") || m.includes("custom business domain"))
+    return "MailerLite nu trimite campanii de pe teona-ariana.ro până nu e autentificat domeniul (câteva rânduri DNS în Cloudflare, o singură dată). Nu e o greșeală în textul tău. Spune-i dezvoltatorului.";
+  if (m.includes("must be verified"))
+    return "Adresa de expeditor nu e confirmată în MailerLite. Spune-i dezvoltatorului.";
+  if (m.includes("subscriber") && m.includes("limit"))
+    return "Contul MailerLite a atins limita de abonați a planului.";
+  if (m.includes("too many attempts") || m.includes("429"))
+    return "MailerLite a cerut o pauză. Încearcă din nou peste un minut.";
+  return `MailerLite a răspuns: ${mesaj}`;
+}
+
 export async function creeazaCiorna(date: {
   nume: string;
   subiect: string;
