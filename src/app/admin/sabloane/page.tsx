@@ -8,7 +8,7 @@ import {
 } from "@/lib/admin";
 import { areBazaDeDate } from "@/lib/baza";
 import { campaniileDeRaportat } from "@/lib/rapoarte/date";
-import { areCampanii, grupuri } from "@/lib/email/mailerlite";
+import { areCampanii, campaniiTrimise, type CampanieTrimisa, grupuri } from "@/lib/email/mailerlite";
 import { areEmail } from "@/lib/email/trimite";
 import {
   FELURI_SABLON,
@@ -163,11 +163,12 @@ async function Continut({
 
   const ales: FelSablon = esteFelSablon(fel) ? fel : "persoane";
   const desen = { persoane: bucatiPentruEditor("persoane"), firme: bucatiPentruEditor("firme") };
-  const [liste, campanii] = await Promise.all([
+  const [liste, campanii, trimise] = await Promise.all([
     areCampanii() ? grupuri().catch(() => []) : Promise.resolve([]),
     areBazaDeDate()
       ? campaniileDeRaportat().catch(() => [])
       : Promise.resolve([]),
+    areCampanii() ? campaniiTrimise().catch(() => []) : Promise.resolve([] as CampanieTrimisa[]),
   ]);
 
   return (
@@ -435,8 +436,67 @@ async function Continut({
               Bifezi lista, confirmi și apeși „Trimite campania acum”. Campania pleacă prin contul MailerLite al asociației, fără să intri acolo. Linkul de dezabonare se pune automat.
             </p>
           </div>
+
+          <CampaniiTrimise lista={trimise} />
         </div>
       </div>
     </Cadru>
+  );
+}
+
+/** Cifrele campaniilor trimise, citite din MailerLite la deschiderea paginii. */
+function CampaniiTrimise({ lista }: { lista: CampanieTrimisa[] }) {
+  const nr = (n: number) => n.toLocaleString("ro-RO");
+  const pr = (r: number | null) => (r === null ? "—" : `${(r * 100).toLocaleString("ro-RO", { maximumFractionDigits: 1 })}%`);
+  const zi = (d: string | null) =>
+    d ? new Date(d.replace(" ", "T")).toLocaleString("ro-RO", { timeZone: "Europe/Bucharest", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
+  return (
+    <section id="trimise" className="grid gap-3">
+      <h2 className="font-titlu text-amplu font-extrabold text-cerneala">Campaniile trimise</h2>
+      <p className="text-nota text-cerneala-moale">
+        Cifrele vin din MailerLite, la fiecare deschidere a paginii. „Deschis” nu e sigur: iPhone deschide singur
+        e-mailurile, iar Outlook ascunde deschiderile. Clicul pe un link e un semn mai bun.
+      </p>
+      {lista.length === 0 ? (
+        <p className="colt-a border border-hartie-umbra bg-hartie p-4 text-mic text-cerneala-moale">
+          Nicio campanie trimisă încă din MailerLite.
+        </p>
+      ) : (
+        <ul className="grid gap-3">
+          {lista.map((c) => {
+            const nedeschise = Math.max(0, c.primite - c.deschise);
+            const cifre: Array<[string, string, string?]> = [
+              ["Au primit", nr(c.primite)],
+              ["Au deschis", nr(c.deschise), pr(c.rataDeschidere)],
+              ["Nu au deschis", nr(nedeschise)],
+              ["Au apăsat pe link", nr(c.clicuri), pr(c.rataClic)],
+              ["S-au dezabonat", nr(c.dezabonati)],
+              ["N-au primit (adresă greșită)", nr(c.neajunse)],
+            ];
+            return (
+              <li key={c.id} className="colt-a border border-hartie-umbra bg-hartie p-4">
+                <p className="font-titlu text-mic font-bold text-cerneala">{c.subiect ?? c.nume}</p>
+                <p className="mt-0.5 text-nota text-cerneala-slab">
+                  {c.stare}
+                  {c.trimisaLa ? ` · ${zi(c.trimisaLa)}` : ""}
+                  {c.liste ? ` · ${c.liste}` : ""}
+                </p>
+                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
+                  {cifre.map(([eticheta, valoare, procent]) => (
+                    <div key={eticheta}>
+                      <dt className="text-nota text-cerneala-slab">{eticheta}</dt>
+                      <dd className="font-titlu text-amplu font-extrabold text-cerneala">
+                        {valoare}
+                        {procent && <span className="ml-1.5 text-mic font-semibold text-turcoaz-700">{procent}</span>}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }

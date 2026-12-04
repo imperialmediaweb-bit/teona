@@ -191,6 +191,76 @@ export async function totalInCont(): Promise<number | null> {
   return typeof corp.total === "number" ? corp.total : null;
 }
 
+/** O campanie trimisă (sau în curs) din MailerLite, cu cifrele ei. */
+export type CampanieTrimisa = {
+  id: string;
+  nume: string;
+  subiect: string | null;
+  stare: string;
+  liste: string;
+  trimisaLa: string | null;
+  primite: number;
+  deschise: number;
+  rataDeschidere: number | null;
+  clicuri: number;
+  rataClic: number | null;
+  dezabonati: number;
+  neajunse: number;
+  spam: number;
+};
+
+/**
+ * Campaniile trimise din contul MailerLite, cu cifrele lor, pentru panou
+ * (cerut pe 4 decembrie 2026: „să vadă cât s-a deschis, CTR-ul, clicuri”).
+ * Cifrele sunt ale MailerLite, citite la deschiderea paginii. Deschiderile
+ * nu sunt sigure (iPhone le numără singur, Outlook le ascunde), clicurile
+ * sunt un semn mai bun. Lista goală dacă MailerLite nu răspunde.
+ */
+export async function campaniiTrimise(limita = 15): Promise<CampanieTrimisa[]> {
+  const cheie = mediu("MAILERLITE_API_KEY");
+  if (!cheie) return [];
+  const toate: CampanieTrimisa[] = [];
+  for (const stare of ["sent", "ready"]) {
+    const r = await fetch(`${BAZA}/campaigns?filter[status]=${stare}&limit=${limita}`, {
+      headers: { Authorization: `Bearer ${cheie}`, Accept: "application/json" },
+    });
+    if (!r.ok) continue;
+    const corp = (await r.json().catch(() => ({}))) as { data?: Array<Record<string, unknown>> };
+    for (const c of corp.data ?? []) {
+      const email = (Array.isArray(c.emails) ? c.emails[0] : null) as Record<string, unknown> | null;
+      const st = ((c.stats as Record<string, unknown>) ?? (email?.stats as Record<string, unknown>) ?? {}) as Record<string, unknown>;
+      const num = (x: unknown) => (typeof x === "number" ? x : Number(x) || 0);
+      const rata = (x: unknown) => {
+        const v = (x as { float?: number } | null)?.float;
+        return typeof v === "number" ? v : null;
+      };
+      const liste = Array.isArray(c.filter_for_humans)
+        ? (c.filter_for_humans as unknown[]).flat().map(String).join(", ")
+            .replace(/^In any group:\s*/i, "")
+            .replace(/MAILERLITE_GROUP_FIRME/g, "lista firme")
+            .replace(/MAILERLITE_GROUP_Fizice/gi, "lista persoane")
+        : "";
+      toate.push({
+        id: String(c.id),
+        nume: String(c.name ?? ""),
+        subiect: email?.subject ? String(email.subject) : null,
+        stare: stare === "sent" ? "trimisă" : "se trimite",
+        liste,
+        trimisaLa: (c.finished_at as string) || (c.scheduled_for as string) || (c.started_at as string) || null,
+        primite: num(st.sent),
+        deschise: num(st.unique_opens_count ?? st.opens_count),
+        rataDeschidere: rata(st.open_rate),
+        clicuri: num(st.unique_clicks_count ?? st.clicks_count),
+        rataClic: rata(st.click_rate),
+        dezabonati: num(st.unsubscribes_count),
+        neajunse: num(st.hard_bounces_count) + num(st.soft_bounces_count),
+        spam: num(st.spam_count),
+      });
+    }
+  }
+  return toate.sort((a, b) => String(b.trimisaLa ?? "").localeCompare(String(a.trimisaLa ?? "")));
+}
+
 export type AbonatMailerLite = {
   email: string;
   nume: string | null;
