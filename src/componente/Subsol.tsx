@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
   ADRESE,
   ASOCIATIA,
@@ -217,6 +218,19 @@ export default async function Subsol() {
             </li>
           </ul>
         </div>
+
+        <p className="mt-4 flex items-center justify-center gap-1.5 text-nota text-cerneala-slab lg:justify-end">
+          Website creat de
+          <a
+            href="https://imperial-media.ro"
+            target="_blank"
+            rel="nofollow noopener"
+            className="inline-flex items-center gap-1 font-semibold text-cerneala hover:underline"
+          >
+            <Image src="/imperial-media.png" alt="" width={16} height={16} className="h-4 w-4" />
+            Imperial Media
+          </a>
+        </p>
       </div>
     </footer>
   );
