@@ -225,10 +225,9 @@ export default async function Subsol() {
             href="https://imperial-media.ro"
             target="_blank"
             rel="nofollow noopener"
-            className="inline-flex items-center gap-1 font-semibold text-cerneala hover:underline"
+            className="inline-flex items-center rounded-md bg-[#0b0b14] px-2 py-1 transition hover:opacity-90"
           >
-            <Image src="/imperial-media.png" alt="" width={16} height={16} className="h-4 w-4" />
-            Imperial Media
+            <Image src="/imperial-media.png" alt="Imperial Media" width={109} height={20} className="h-5 w-auto" />
           </a>
         </p>
       </div>
