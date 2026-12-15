@@ -97,8 +97,9 @@ type Stare = "incarca" | "gata" | "eroare";
 
 export default function Formular230({
   /** Unde duce „descarcă formularul”: secțiunea de documente a paginii. */
-  linkDescarcare = "#documente",
+  linkDescarcare,
 }: {
+  /** Fișierul precompletat, dacă e urcat; altfel se trimite omul la „Previzualizează”. */
   linkDescarcare?: string;
 }) {
   // Pe server nu știm ce a ales omul: HTML-ul nu conține nici blocul de acord,
@@ -295,12 +296,25 @@ export default function Formular230({
               <Pictograma nume="document" className="size-5" />
             </span>
             <p className="text-mic text-cerneala-moale">
-              <a
-                href={linkDescarcare}
-                className="inline-block min-h-10 font-titlu text-corp font-bold text-caramiziu-700 underline-offset-4 hover:underline"
-              >
-                Descarcă formularul
-              </a>
+              {linkDescarcare ? (
+                <a
+                  href={linkDescarcare}
+                  className="inline-block min-h-10 font-titlu text-corp font-bold text-caramiziu-700 underline-offset-4 hover:underline"
+                >
+                  Descarcă formularul
+                </a>
+              ) : (
+                <span className="inline-block min-h-10 font-titlu text-corp font-bold text-cerneala">
+                  Descarcă-l gata completat
+                </span>
+              )}
+              {!linkDescarcare && (
+                <span className="block">
+                  În formularul de mai sus apasă „Previzualizează”: se deschide
+                  PDF-ul cu datele asociației deja puse, pe care îl descarci
+                  sau îl imprimi.
+                </span>
+              )}
               <span className="block">
                 Îl completezi, îl semnezi și ni-l trimiți la{" "}
                 <a

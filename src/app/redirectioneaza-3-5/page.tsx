@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { JsonLd, jsonLdFir, jsonLdIntrebari, metadate } from "@/app/seo";
 import Link from "next/link";
 import {
-  ADRESE,
   ASOCIATIA,
   CONTURI,
   EMAIL,
@@ -10,7 +9,6 @@ import {
   TELEFON_PRINCIPAL,
 } from "@/date/asociatie";
 import { anulCurent } from "@/lib/an";
-import Aparitie from "@/componente/Aparitie";
 import Buton from "@/componente/Buton";
 import Cifre from "@/componente/Cifre";
 import { cifreSite } from "@/lib/cifre";
@@ -23,16 +21,12 @@ const paragrafe = paragrafeBogate;
 import Decor from "@/componente/Decor";
 import Fotografie from "@/componente/Fotografie";
 import IndemnFinal from "@/componente/IndemnFinal";
-import Pictograma, { type NumePictograma } from "@/componente/Pictograma";
+import Pictograma from "@/componente/Pictograma";
 import Val, { VAL_PESTE } from "@/componente/Val";
 import Formular230 from "@/componente/pagina/Formular230";
-import FormularRedirectionare from "@/componente/formular/FormularRedirectionare";
-import TrimiteFormular230 from "@/componente/formular/TrimiteFormular230";
 import AntetPagina from "@/componente/pagina/AntetPagina";
 import DeCopiat from "@/componente/pagina/DeCopiat";
-import DocumentDeDescarcat from "@/componente/pagina/DocumentDeDescarcat";
 import Intrebari, { type Intrebare } from "@/componente/pagina/Intrebari";
-import Pasi from "@/componente/pagina/Pasi";
 import TitluSectiune from "@/componente/pagina/TitluSectiune";
 
 /*
@@ -52,55 +46,9 @@ export const metadata: Metadata = metadate({
   titlu: "Formularul 230 · 3,5% pentru Asociația Teona Ariana",
   titluAbsolut: true,
   descriere:
-    "Formularul 230: redirecționezi 3,5% din impozitul pe venit către Asociația Teona Ariana Suceava, fără niciun cost. Pași, documente și termenul de 25 mai.",
+    "Formularul 230: redirecționezi 3,5% din impozitul pe venit către Asociația Teona Ariana Suceava, fără niciun cost. Îl completezi și îl semnezi online. Termen: 25 mai.",
   cale: "/redirectioneaza-3-5",
 });
-
-/** 7.4 — unde se trimit formularele. */
-const UNDE: ReadonlyArray<{
-  pictograma: NumePictograma;
-  titlu: string;
-  text: React.ReactNode;
-  clase: string;
-}> = [
-  {
-    pictograma: "plic",
-    titlu: "Pe email",
-    clase:
-      "bg-caramiziu-700 text-hartie shadow-[0_10px_22px_-10px_rgba(247,79,34,0.9)]",
-    text: (
-      <>
-        Scanat sau fotografiat, la{" "}
-        <a
-          href={`mailto:${EMAIL.redirectionare}`}
-          className="font-titlu font-bold text-caramiziu-700 underline-offset-4 hover:underline"
-        >
-          {EMAIL.redirectionare}
-        </a>
-        .
-      </>
-    ),
-  },
-  {
-    pictograma: "harta",
-    titlu: "În persoană",
-    clase:
-      "bg-miere-400 text-cerneala shadow-[0_10px_22px_-10px_rgba(255,172,0,0.9)]",
-    text: (
-      <>
-        La Casa Teona, {ADRESE.casaTeona.strada}, {ADRESE.casaTeona.oras}.{" "}
-        {ADRESE.casaTeona.program}.
-      </>
-    ),
-  },
-  {
-    pictograma: "comunicare",
-    titlu: "Primești confirmare",
-    clase:
-      "bg-turcoaz-600 text-hartie shadow-[0_10px_22px_-10px_rgba(42,159,163,0.9)]",
-    text: "Îți confirmăm că am primit formularul și, ulterior, că a fost depus la ANAF.",
-  },
-];
 
 /**
  * Întrebările frecvente, în afara componentei: aceeași listă ajunge și pe
@@ -186,8 +134,8 @@ export default async function Redirectioneaza35() {
           alt: "Copii și voluntari, la o masă plină cu hârtie creponată colorată, carioci și boluri, la un atelier creativ din tabără",
         }}
         butoane={
-          <Buton href="#documente" marime="mare">
-            Descarcă Formularul 230
+          <Buton href="#completeaza" marime="mare">
+            Completează Formularul 230
             <Pictograma nume="sageata" className="size-5 rotate-90" />
           </Buton>
         }
@@ -250,140 +198,27 @@ export default async function Redirectioneaza35() {
         site-ul nostru deloc.
       */}
       <Val culoare="text-tenta-miere" className={VAL_PESTE} />
-      <section className="granulatie relative overflow-hidden bg-tenta-miere pt-6 pb-24 lg:pt-10 lg:pb-28">
+      <section
+        id="completeaza"
+        className="granulatie relative scroll-mt-28 overflow-hidden bg-tenta-miere pt-6 pb-24 lg:pt-10 lg:pb-28"
+      >
         <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <TitluSectiune
             scris="Fără drum la poștă"
             titlu="Completează formularul online"
-            text="Îl completezi și îl semnezi pe ecran. Noi îl depunem la ANAF, în numele tău, înainte de termen."
+            text="Îți scrii datele, semnezi pe ecran și apeși „Trimite”. Noi îl depunem la ANAF, în numele tău, înainte de termen."
           />
           <div className="mt-10">
-            <Formular230 linkDescarcare="#documente" />
-          </div>
-
-          {/*
-            Calea pe hârtie, pentru cine n-o vrea pe cea online.
-
-            Descarcă formularul cu datele asociației deja completate, îl
-            semnează, îi face o fotografie și ne-o trimite. Fotografia nu ține
-            loc de hârtie — originalul tot trebuie să ajungă la asociație, și
-            scrie asta în ambii pași — dar asociația vede din ziua aceea cine
-            redirecționează, în loc să afle în mai, când deschide plicurile.
-          */}
-          <div id="pe-hartie" className="mt-16 scroll-mt-32">
-            <TitluSectiune
-              scris="Sau pe hârtie"
-              titlu="Descarcă, semnează, trimite-ne poza"
-              text="Pentru cine preferă pixul. Fotografia ne ajută să începem; hârtia semnată tot trebuie să ajungă la noi."
-              culoare="caramiziu"
+            <Formular230
+              linkDescarcare={
+                gata.includes("formular-230") ? "/formular-230" : undefined
+              }
             />
-            <div className="mt-10">
-              <TrimiteFormular230
-                descarcabil={gata.includes("formular-230")}
-              />
-            </div>
           </div>
 
           {/*
-            Pentru cine citește de pe telefon și n-are cum să completeze
-            acum. Îi trimitem pașii pe e-mail, cu linkul de mai sus înăuntru,
-            ca să-i găsească atunci când se așază cu actele în față.
-          */}
-          <div id="pasi-pe-email" className="mt-16 scroll-mt-32">
-            <TitluSectiune
-              scris="Nu acum?"
-              titlu="Îți trimitem pașii pe e-mail"
-              text="Nu cerem CNP și nicio altă dată fiscală — doar unde să-ți scriem."
-              culoare="turcoaz"
-            />
-            <div className="mt-10">
-              <FormularRedirectionare />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 7.3 — trei pași */}
-      <Val culoare="text-hartie-calda" className={VAL_PESTE} />
-      <section className="granulatie relative overflow-hidden bg-hartie-calda pt-6 pb-24 lg:pt-10 lg:pb-32">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-        >
-          <Decor
-            semn="stea"
-            className="pluteste-lent absolute top-12 right-[6%] size-8 text-miere-300 lg:size-11 hidden opacity-50 md:block"
-          />
-        </div>
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <TitluSectiune scris="Simplu ca o scrisoare" titlu="Trei pași" />
-          <Pasi
-            className="mt-12"
-            pasi={[
-              {
-                text: "Completezi Formularul 230 cu datele tale.",
-                pictograma: "document",
-              },
-              {
-                text: "Semnezi formularul și declarația de consimțământ.",
-                pictograma: "maini",
-              },
-              {
-                text: "Ni-l trimiți nouă. Asociația îl depune la ANAF, în numele tău, înainte de termen.",
-                pictograma: "plic",
-              },
-            ]}
-          />
-        </div>
-      </section>
-
-      {/* 7.4 — unde se trimit formularele */}
-      <Val culoare="text-hartie" className={VAL_PESTE} />
-      <section className="relative overflow-hidden bg-hartie pt-6 pb-24 lg:pt-10 lg:pb-32">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-        >
-          <Decor
-            semn="unda"
-            className="pluteste-lent absolute bottom-24 left-[3%] size-10 text-turcoaz-200 lg:size-14 hidden opacity-50 md:block"
-          />
-        </div>
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <TitluSectiune titlu="Unde trimiți formularul" />
-
-          <ul className="mt-12 grid gap-5 lg:grid-cols-3">
-            {UNDE.map((loc, i) => (
-              <li key={loc.titlu}>
-                <Aparitie intarziere={i * 0.05} className="h-full">
-                  <div
-                    className={`flex h-full flex-col ${
-                      i % 2 === 0 ? "colt-a" : "colt-b"
-                    } border border-hartie-umbra bg-hartie p-7 shadow-[0_24px_50px_-26px_rgba(35,35,35,0.45)]`}
-                  >
-                    <span
-                      className={`flex size-14 items-center justify-center ${
-                        i % 2 === 0 ? "colt-mic-a" : "colt-mic-b"
-                      } ${loc.clase}`}
-                    >
-                      <Pictograma nume={loc.pictograma} className="size-7" />
-                    </span>
-                    <h3 className="mt-6 text-h4 text-cerneala">{loc.titlu}</h3>
-                    <p className="mt-2 text-corp text-cerneala-moale">
-                      {loc.text}
-                    </p>
-                  </div>
-                </Aparitie>
-              </li>
-            ))}
-          </ul>
-
-          {/*
-            Mesajul de siguranță a datelor, cerut explicit la 7.4. Caietul lasă
-            perioada de păstrare în alb — o completează asociația, împreună cu
-            responsabilul de date. Până atunci spunem doar ce știm sigur: la ce
-            se folosesc datele. O perioadă inventată aici ar fi o promisiune
-            pe care nimeni nu s-a angajat să o țină.
+            Mesajul de siguranță a datelor, cerut explicit la 7.4 din caiet.
+            Perioada de păstrare rămâne nescrisă până o hotărăște asociația.
           */}
           <p className="mt-8 flex items-start gap-4 colt-mic-b bg-turcoaz-50 px-5 py-4 text-corp text-turcoaz-900">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-turcoaz-600 text-hartie">
@@ -395,75 +230,6 @@ export default async function Redirectioneaza35() {
               nimănui.
             </span>
           </p>
-        </div>
-      </section>
-
-      {/* 7.5 — documente */}
-      <Val culoare="text-tenta-cald" className={VAL_PESTE} />
-      <section
-        id="documente"
-        className="granulatie relative scroll-mt-32 overflow-hidden bg-tenta-cald pt-6 pb-24 lg:pt-10 lg:pb-32"
-      >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-        >
-          <Decor
-            semn="spirala"
-            className="pluteste-lent absolute top-14 right-[5%] size-9 text-caramiziu-200 lg:size-12 hidden opacity-50 md:block"
-          />
-        </div>
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <TitluSectiune
-            scris="Tot ce ai nevoie, într-un loc"
-            titlu="Documente de descărcat"
-          />
-
-          <ul className="mt-12 grid gap-5 lg:grid-cols-3">
-            <li>
-              <Aparitie className="h-full">
-                <DocumentDeDescarcat
-                  titlu="Formularul 230"
-                  descriere="Completat în prealabil cu datele asociației. Tu adaugi doar datele tale și semnătura."
-                  fisier={
-                    gata.includes("formular-230") ? "/formular-230" : undefined
-                  }
-                  format="PDF"
-                  colt="a"
-                />
-              </Aparitie>
-            </li>
-            <li>
-              <Aparitie intarziere={0.06} className="h-full">
-                <DocumentDeDescarcat
-                  titlu="Declarația de consimțământ"
-                  descriere="Ne dai dreptul să depunem formularul la ANAF în numele tău."
-                  fisier={
-                    gata.includes("acord-depunere-230")
-                      ? "/documente/acord-depunere-230"
-                      : undefined
-                  }
-                  format="PDF"
-                  colt="b"
-                />
-              </Aparitie>
-            </li>
-            <li>
-              <Aparitie intarziere={0.12} className="h-full">
-                <DocumentDeDescarcat
-                  titlu="Informare GDPR"
-                  descriere="Ce date primim, pentru ce le folosim și cât le păstrăm."
-                  fisier={
-                    gata.includes("informare-gdpr-230")
-                      ? "/documente/informare-gdpr-230"
-                      : undefined
-                  }
-                  format="PDF"
-                  colt="a"
-                />
-              </Aparitie>
-            </li>
-          </ul>
         </div>
       </section>
 
