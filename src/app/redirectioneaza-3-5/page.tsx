@@ -240,6 +240,69 @@ export default async function Redirectioneaza35() {
         </div>
       </section>
 
+      {/*
+        7.10 — completarea online a Formularului 230.
+
+        Caietul o pune în „etapa 2, după validare juridică și securizare”, și
+        adaugă că CNP-ul se cere doar dacă e strict necesar. Formular230.ro
+        face exact asta ca serviciu, iar asociația are deja cont acolo: site-ul
+        vechi îl încorpora cu același token. Așa datele omului nu trec prin
+        site-ul nostru deloc.
+      */}
+      <Val culoare="text-tenta-miere" className={VAL_PESTE} />
+      <section className="granulatie relative overflow-hidden bg-tenta-miere pt-6 pb-24 lg:pt-10 lg:pb-28">
+        <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <TitluSectiune
+            scris="Fără drum la poștă"
+            titlu="Completează formularul online"
+            text="Îl completezi și îl semnezi pe ecran. Noi îl depunem la ANAF, în numele tău, înainte de termen."
+          />
+          <div className="mt-10">
+            <Formular230 linkDescarcare="#documente" />
+          </div>
+
+          {/*
+            Calea pe hârtie, pentru cine n-o vrea pe cea online.
+
+            Descarcă formularul cu datele asociației deja completate, îl
+            semnează, îi face o fotografie și ne-o trimite. Fotografia nu ține
+            loc de hârtie — originalul tot trebuie să ajungă la asociație, și
+            scrie asta în ambii pași — dar asociația vede din ziua aceea cine
+            redirecționează, în loc să afle în mai, când deschide plicurile.
+          */}
+          <div id="pe-hartie" className="mt-16 scroll-mt-32">
+            <TitluSectiune
+              scris="Sau pe hârtie"
+              titlu="Descarcă, semnează, trimite-ne poza"
+              text="Pentru cine preferă pixul. Fotografia ne ajută să începem; hârtia semnată tot trebuie să ajungă la noi."
+              culoare="caramiziu"
+            />
+            <div className="mt-10">
+              <TrimiteFormular230
+                descarcabil={gata.includes("formular-230")}
+              />
+            </div>
+          </div>
+
+          {/*
+            Pentru cine citește de pe telefon și n-are cum să completeze
+            acum. Îi trimitem pașii pe e-mail, cu linkul de mai sus înăuntru,
+            ca să-i găsească atunci când se așază cu actele în față.
+          */}
+          <div id="pasi-pe-email" className="mt-16 scroll-mt-32">
+            <TitluSectiune
+              scris="Nu acum?"
+              titlu="Îți trimitem pașii pe e-mail"
+              text="Nu cerem CNP și nicio altă dată fiscală — doar unde să-ți scriem."
+              culoare="turcoaz"
+            />
+            <div className="mt-10">
+              <FormularRedirectionare />
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 7.3 — trei pași */}
       <Val culoare="text-hartie-calda" className={VAL_PESTE} />
       <section className="granulatie relative overflow-hidden bg-hartie-calda pt-6 pb-24 lg:pt-10 lg:pb-32">
@@ -401,69 +464,6 @@ export default async function Redirectioneaza35() {
               </Aparitie>
             </li>
           </ul>
-        </div>
-      </section>
-
-      {/*
-        7.10 — completarea online a Formularului 230.
-
-        Caietul o pune în „etapa 2, după validare juridică și securizare”, și
-        adaugă că CNP-ul se cere doar dacă e strict necesar. Formular230.ro
-        face exact asta ca serviciu, iar asociația are deja cont acolo: site-ul
-        vechi îl încorpora cu același token. Așa datele omului nu trec prin
-        site-ul nostru deloc.
-      */}
-      <Val culoare="text-tenta-miere" className={VAL_PESTE} />
-      <section className="granulatie relative overflow-hidden bg-tenta-miere pt-6 pb-24 lg:pt-10 lg:pb-28">
-        <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <TitluSectiune
-            scris="Fără drum la poștă"
-            titlu="Completează formularul online"
-            text="Îl completezi și îl semnezi pe ecran. Noi îl depunem la ANAF, în numele tău, înainte de termen."
-          />
-          <div className="mt-10">
-            <Formular230 linkDescarcare="#documente" />
-          </div>
-
-          {/*
-            Calea pe hârtie, pentru cine n-o vrea pe cea online.
-
-            Descarcă formularul cu datele asociației deja completate, îl
-            semnează, îi face o fotografie și ne-o trimite. Fotografia nu ține
-            loc de hârtie — originalul tot trebuie să ajungă la asociație, și
-            scrie asta în ambii pași — dar asociația vede din ziua aceea cine
-            redirecționează, în loc să afle în mai, când deschide plicurile.
-          */}
-          <div id="pe-hartie" className="mt-16 scroll-mt-32">
-            <TitluSectiune
-              scris="Sau pe hârtie"
-              titlu="Descarcă, semnează, trimite-ne poza"
-              text="Pentru cine preferă pixul. Fotografia ne ajută să începem; hârtia semnată tot trebuie să ajungă la noi."
-              culoare="caramiziu"
-            />
-            <div className="mt-10">
-              <TrimiteFormular230
-                descarcabil={gata.includes("formular-230")}
-              />
-            </div>
-          </div>
-
-          {/*
-            Pentru cine citește de pe telefon și n-are cum să completeze
-            acum. Îi trimitem pașii pe e-mail, cu linkul de mai sus înăuntru,
-            ca să-i găsească atunci când se așază cu actele în față.
-          */}
-          <div id="pasi-pe-email" className="mt-16 scroll-mt-32">
-            <TitluSectiune
-              scris="Nu acum?"
-              titlu="Îți trimitem pașii pe e-mail"
-              text="Nu cerem CNP și nicio altă dată fiscală — doar unde să-ți scriem."
-              culoare="turcoaz"
-            />
-            <div className="mt-10">
-              <FormularRedirectionare />
-            </div>
-          </div>
         </div>
       </section>
 
